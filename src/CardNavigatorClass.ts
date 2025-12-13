@@ -11,8 +11,8 @@ export class CardNavigator {
   private head: ListNode<Card> | null = null;
   private currentNode: ListNode<Card> | null = null;
   private size: number = 0;
-  private onEndCallback?: OnEndCallback;
-  private eventListener?: CardEventListener;
+  private onEndCallback: OnEndCallback | undefined;
+  private eventListener: CardEventListener | undefined;
 
   constructor(cards: Card[], options?: CardNavigatorOptions) {
     if (cards.length === 0) {
