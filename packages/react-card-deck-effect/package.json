@@ -1,5 +1,5 @@
 {
-  "name": "react-card-deck",
+  "name": "react-card-deck-effect",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,7 +12,8 @@
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "linked-list-cards": "file:../"
+    "linked-list-cards": "workspace:*",
+    "effect": "^3.19.12"
   },
   "devDependencies": {
     "@types/react": "^18.2.43",

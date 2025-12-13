@@ -1,0 +1,43 @@
+{
+  "name": "linked-list-cards",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A doubly-linked list implementation for navigating product cards with TypeScript and Bun",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "prepare": "effect-language-service patch",
+    "dev": "bun run src/demo-effect.ts",
+    "dev:class": "bun run src/demo.ts",
+    "build": "bun build src/index.ts --outdir=dist --target=browser && tsc --emitDeclarationOnly --outDir dist",
+    "start": "bun run dist/index.js",
+    "type-check": "tsc --noEmit",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "test:coverage": "bun test --coverage"
+  },
+  "keywords": [
+    "linked-list",
+    "data-structures",
+    "typescript",
+    "bun",
+    "cards",
+    "navigation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@effect/language-service": "^0.62.2",
+    "@types/bun": "latest",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "effect": "^3.19.12"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}

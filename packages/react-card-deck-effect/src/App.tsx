@@ -2,8 +2,8 @@ import { useState, useEffect } from 'react'
 import { Effect, Option } from 'effect'
 import './App.css'
 
-// Import directly from source for now
-import { CardNavigator, Card, CardEvent } from '../../src/index.js'
+import { CardNavigator, Card, CardEvent } from 'linked-list-cards'
+import SwipeCard from './components/SwipeCard'
 
 const sampleCards = [
   new Card({
@@ -38,9 +38,21 @@ const sampleCards = [
 function App() {
   const [navigatorState, setNavigatorState] = useState<any>(null)
   const [currentCard, setCurrentCard] = useState<any>(null)
+  const [upcomingCards, setUpcomingCards] = useState<Card[]>([])
   const [cart, setCart] = useState<any[]>([])
   const [dismissed, setDismissed] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
+
+  const getUpcomingCards = (state: any): Card[] => {
+    const allCards = CardNavigator.toArray(state)
+    const current = Option.getOrNull(CardNavigator.getCurrentCard(state))
+    if (!current) return []
+
+    const currentIndex = allCards.findIndex(c => c.id === current.id)
+    if (currentIndex === -1) return []
+
+    return allCards.slice(currentIndex + 1, currentIndex + 4)
+  }
 
   useEffect(() => {
     console.log('Initializing card navigator...')
@@ -58,40 +70,43 @@ function App() {
     setNavigatorState(state)
     const card = Option.getOrNull(CardNavigator.getCurrentCard(state))
     setCurrentCard(card)
+    setUpcomingCards(getUpcomingCards(state))
     setIsLoading(false)
     console.log('Card navigator initialized')
   }, [])
+
+  const updateCards = (state: any) => {
+    const card = Option.getOrNull(CardNavigator.getCurrentCard(state))
+    setCurrentCard(card)
+    setUpcomingCards(getUpcomingCards(state))
+  }
 
   const handleSwipeLeft = () => {
     if (!navigatorState) return
     const newState = Effect.runSync(CardNavigator.previous(navigatorState))
     setNavigatorState(newState)
-    const card = Option.getOrNull(CardNavigator.getCurrentCard(newState))
-    setCurrentCard(card)
+    updateCards(newState)
   }
 
   const handleSwipeRight = () => {
     if (!navigatorState) return
     const newState = Effect.runSync(CardNavigator.next(navigatorState))
     setNavigatorState(newState)
-    const card = Option.getOrNull(CardNavigator.getCurrentCard(newState))
-    setCurrentCard(card)
+    updateCards(newState)
   }
 
   const handleSwipeUp = () => {
     if (!navigatorState) return
     const newState = Effect.runSync(CardNavigator.dismiss(navigatorState))
     setNavigatorState(newState)
-    const card = Option.getOrNull(CardNavigator.getCurrentCard(newState))
-    setCurrentCard(card)
+    updateCards(newState)
   }
 
   const handleSwipeDown = () => {
     if (!navigatorState) return
     const newState = Effect.runSync(CardNavigator.addToCart(navigatorState))
     setNavigatorState(newState)
-    const card = Option.getOrNull(CardNavigator.getCurrentCard(newState))
-    setCurrentCard(card)
+    updateCards(newState)
   }
 
   if (isLoading) {
@@ -111,63 +126,45 @@ function App() {
 
       <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '30px' }}>
         {currentCard ? (
-          <div style={{
-            width: '350px',
-            height: '500px',
-            background: 'white',
-            borderRadius: '20px',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
-            overflow: 'hidden',
-            position: 'relative',
-            cursor: 'pointer',
-            display: 'flex',
-            flexDirection: 'column'
-          }}>
-            <div style={{ width: '100%', height: '250px', overflow: 'hidden' }}>
-              <img src={currentCard.imageUrl} alt={currentCard.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </div>
-            <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-              <div>
-                <h3 style={{ margin: '0 0 10px 0', fontSize: '1.5rem', color: '#333' }}>{currentCard.name}</h3>
-                <p style={{ fontSize: '1.3rem', fontWeight: 'bold', color: '#2e7d32', margin: '0 0 10px 0' }}>${currentCard.price.toFixed(2)}</p>
-                {currentCard.description && <p style={{ color: '#666', margin: '0 0 10px 0', lineHeight: '1.4' }}>{currentCard.description}</p>}
+          <div className="card-stack-container">
+            <div className="card-stack">
+              <div className="card-wrapper">
+                <SwipeCard
+                  card={currentCard}
+                  onSwipeLeft={handleSwipeLeft}
+                  onSwipeRight={handleSwipeRight}
+                  onSwipeUp={handleSwipeUp}
+                  onSwipeDown={handleSwipeDown}
+                />
               </div>
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                {currentCard.category && <span style={{
-                  background: '#e3f2fd',
-                  color: '#1976d2',
-                  padding: '4px 8px',
-                  borderRadius: '12px',
-                  fontSize: '0.8rem',
-                  fontWeight: '500'
-                }}>{currentCard.category}</span>}
-                {currentCard.inStock !== undefined && <span style={{
-                  background: currentCard.inStock ? '#e8f5e8' : '#ffebee',
-                  color: currentCard.inStock ? '#2e7d32' : '#c62828',
-                  padding: '4px 8px',
-                  borderRadius: '12px',
-                  fontSize: '0.8rem',
-                  fontWeight: '500'
-                }}>{currentCard.inStock ? 'In Stock' : 'Out of Stock'}</span>}
-              </div>
+              {upcomingCards.map((card) => (
+                <div key={card.id} className="card-wrapper" style={{ pointerEvents: 'none' }}>
+                  <div className="card">
+                    <div className="card-image">
+                      <img src={card.imageUrl} alt={card.name} />
+                    </div>
+                    <div className="card-content">
+                      <h3>{card.name}</h3>
+                      <p className="price">${card.price.toFixed(2)}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         ) : (
-          <div style={{ textAlign: 'center', color: 'white', background: 'rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(10px)', borderRadius: '15px', padding: '40px' }}>
-            <h2 style={{ margin: '0 0 10px 0', fontSize: '2rem' }}>No more cards!</h2>
-            <p style={{ margin: 0, opacity: 0.8 }}>You've gone through all the cards.</p>
+          <div className="no-cards">
+            <h2>No more cards!</h2>
+            <p>You've gone through all the cards.</p>
           </div>
         )}
 
-        <div style={{ background: 'rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(10px)', borderRadius: '15px', padding: '20px', maxWidth: '400px', textAlign: 'center' }}>
+        <div className="instructions">
           <p style={{ margin: '0 0 10px 0', fontWeight: 'bold' }}>Controls:</p>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', fontSize: '0.9rem' }}>
-            <button onClick={handleSwipeLeft} style={{ padding: '10px', border: 'none', borderRadius: '8px', background: '#2196f3', color: 'white', cursor: 'pointer' }}>← Previous</button>
-            <button onClick={handleSwipeRight} style={{ padding: '10px', border: 'none', borderRadius: '8px', background: '#2196f3', color: 'white', cursor: 'pointer' }}>Next →</button>
-            <button onClick={handleSwipeUp} style={{ padding: '10px', border: 'none', borderRadius: '8px', background: '#f44336', color: 'white', cursor: 'pointer' }}>↑ Dismiss</button>
-            <button onClick={handleSwipeDown} style={{ padding: '10px', border: 'none', borderRadius: '8px', background: '#4caf50', color: 'white', cursor: 'pointer' }}>↓ Add to Cart</button>
-          </div>
-          <p style={{ margin: '10px 0 0 0', fontSize: '0.8rem', opacity: 0.8 }}>Or use arrow keys for keyboard navigation</p>
+          <p style={{ margin: '10px 0', fontSize: '0.9rem', opacity: 0.9 }}>
+            Drag the card or use arrow keys:
+            <br />← Previous | → Next | ↑ Dismiss | ↓ Add to Cart
+          </p>
         </div>
       </main>
 
