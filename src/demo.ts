@@ -1,5 +1,5 @@
-import { CardNavigator } from './CardNavigator';
-import type { Card } from './types';
+import { CardNavigator } from './CardNavigatorClass.js';
+import type { Card, CardEvent } from './types.js';
 
 const sampleCards: Card[] = [
   {
@@ -102,7 +102,7 @@ const navigator = new CardNavigator(sampleCards, {
     console.log('\n🎉 You reached the end! No more cards to show.');
     console.log(`📊 Final stats: ${cart.length} items in cart, ${dismissed.length} dismissed`);
   },
-  onEvent: (event) => {
+  onEvent: (event: CardEvent) => {
     if (event.type === 'addToCart') {
       console.log(`🛒 Added to cart: ${event.card.name} ($${event.card.price})`);
     } else if (event.type === 'dismiss') {

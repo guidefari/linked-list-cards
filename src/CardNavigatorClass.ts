@@ -5,7 +5,7 @@ import type {
   OnEndCallback,
   CardEventListener,
   CardEvent,
-} from './types';
+} from './types.js';
 
 export class CardNavigator {
   private head: ListNode<Card> | null = null;

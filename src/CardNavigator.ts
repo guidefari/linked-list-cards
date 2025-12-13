@@ -10,11 +10,13 @@ export class Card extends Schema.Class<Card>("Card")({
   inStock: Schema.optional(Schema.Boolean),
 }) {}
 
-class ListNode<A> extends Data.Class<{
-  data: A
-  next: Option.Option<ListNode<A>>
-  prev: Option.Option<ListNode<A>>
-}> {}
+class ListNode<A> {
+  constructor(
+    public data: A,
+    public next: Option.Option<ListNode<A>> = Option.none(),
+    public prev: Option.Option<ListNode<A>> = Option.none()
+  ) {}
+}
 
 export type OnEndCallback = () => void
 export type CardEventListener = (event: CardEvent) => void
@@ -46,11 +48,7 @@ const buildList = (cards: ReadonlyArray<Card>): Option.Option<ListNode<Card>> =>
   let head: Option.Option<ListNode<Card>> = Option.none()
 
   for (const card of cards) {
-    const node = new ListNode({
-      data: card,
-      next: Option.none(),
-      prev: prevNode,
-    })
+    const node = new ListNode(card, Option.none(), prevNode)
 
     pipe(
       prevNode,
