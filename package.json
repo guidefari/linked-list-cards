@@ -6,7 +6,9 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "dev": "bun run src/demo.ts",
+    "prepare": "effect-language-service patch",
+    "dev": "bun run src/demo-effect.ts",
+    "dev:class": "bun run src/demo.ts",
     "build": "bun build src/index.ts --outdir=dist --target=node",
     "start": "bun run dist/index.js",
     "type-check": "tsc --noEmit",
@@ -25,7 +27,11 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
+    "@effect/language-service": "^0.62.2",
     "@types/bun": "latest",
     "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "effect": "^3.19.12"
   }
 }
